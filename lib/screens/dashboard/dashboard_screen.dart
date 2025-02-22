@@ -279,7 +279,7 @@ class DashboardScreen extends StatelessWidget {
                               },
                               child: Container(
                                 width: Get.width,
-                                height: getHeight(controller.maximumValue),
+                                height: 250.h,
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -359,7 +359,7 @@ class DashboardScreen extends StatelessWidget {
                                                       ? controller
                                                               .maximumValue +
                                                           100
-                                                      : 400.0,
+                                                      : 500,
                                                   isInversed: true,
                                                   plotBands: <PlotBand>[
                                                     PlotBand(
@@ -376,8 +376,12 @@ class DashboardScreen extends StatelessWidget {
                                                           TextAnchor.start,
                                                       start: 350,
                                                       end: controller
-                                                              .maximumValue +
-                                                          100,
+                                                                  .maximumValue !=
+                                                              0
+                                                          ? controller
+                                                                  .maximumValue +
+                                                              100
+                                                          : 500.0,
                                                       opacity: 0.1,
                                                       color: Colors.red,
                                                       dashArray: <double>[4, 5],
