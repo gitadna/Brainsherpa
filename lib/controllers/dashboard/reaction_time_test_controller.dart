@@ -181,7 +181,6 @@ class ReactionTimeTestController extends BaseController
 
       await prefs.clear();
 
-      // Now save only the latest data
       await prefs.setString('reactionTimes', jsonEncode(reactionTimes));
       await prefs.setString('reactionTestList',
           jsonEncode(reactionTestList.map((e) => e.toJson()).toList()));
@@ -548,8 +547,9 @@ class ReactionTimeTestController extends BaseController
       cognitiveLoad = cognitiveLoadScore.toDouble().toStringAsFixed(2);
       printf("Cognitive Load Score -> Cognitive Load: $cognitiveLoad");
 
-      //double sleepQualityScore = calculateSleepQualityIndicator(listOfDifference, 1);
-      //printf("Sleep Quality Indicator Score: $sleepQualityScore");
+      // double sleepQualityScore =
+      //     calculateSleepQualityIndicator(listOfDifference, 1);
+      // printf("Sleep Quality Indicator Score: $sleepQualityScore");
 
       //printf('----total--iso--value--->$totalIsoValue----count-->$countForIso');
       //printf('----total--iso--value--greater->$totalIsoValueGreater----count-->$countForIsoGreater');

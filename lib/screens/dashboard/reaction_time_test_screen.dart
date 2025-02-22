@@ -54,6 +54,18 @@ class ReactionTimeTestScreen extends StatelessWidget {
   }
 
   Widget widgetResult(ReactionTimeTestController controller) {
+    double getHeight(double maxValue) {
+      if (maxValue <= 400) {
+        return 250.0; // Height for maxValue <= 400
+      } else if (maxValue <= 650) {
+        return 300.0; // Height for maxValue <= 650
+      } else if (maxValue <= 850) {
+        return 340.0; // Height for maxValue <= 850
+      } else {
+        return 340.0; // Default height for values greater than 850
+      }
+    }
+
     return SizedBox(
       //height: Get.height,
       width: Get.width,
@@ -124,7 +136,7 @@ class ReactionTimeTestScreen extends StatelessWidget {
                               ],
                             ),
                             width: Get.width,
-                            height: 250.h,
+                            height: getHeight(controller.maximumValue),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.center,
