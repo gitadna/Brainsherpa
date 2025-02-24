@@ -6,6 +6,7 @@ import 'package:brainsherpa/utils/app_string.dart';
 import 'package:brainsherpa/utils/common_widgets.dart';
 import 'package:brainsherpa/utils/extension_classes.dart';
 import 'package:brainsherpa/utils/image_paths.dart';
+import 'package:brainsherpa/utils/utility.dart';
 import 'package:brainsherpa/utils/style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -13,6 +14,12 @@ import 'package:get/get.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:syncfusion_flutter_gauges/gauges.dart';
 import 'package:intl/intl.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:io';
+import 'dart:async';
+import 'dart:convert';
+import 'package:get/get.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -171,6 +178,65 @@ class DashboardScreen extends StatelessWidget {
   Widget widgetResult(DashboardController controller) {
     final reactionTimeController = Get.put(ReactionTimeTestController());
 
+    List<int> reactionTimes = [];
+    List<ReactionTest> reactionTestList = [];
+    var userId = '';
+    var fastest = '0';
+    var slowest = '0';
+    var average = '0';
+    var speed = '0';
+    var cognitiveSpeed = '0';
+    var falseStart = '0';
+    var accuracy = '0';
+    var variation = '0';
+    var performanceScore = '0';
+    var plusLapses = '0';
+    var cognitiveFlexibility = '0';
+    double resilienceScore = 0;
+    double flexibilityScore = 0;
+    double focusScore = 0;
+    double maximumValue = 0;
+    String trendInsight = '';
+
+    Future<void> loadAllData() async {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        String? reactionTimesString = prefs.getString('reactionTimes');
+        // if (reactionTimesString != null) {
+        //   reactionTimes = List<int>.from(jsonDecode(reactionTimesString));
+        // }
+        String? reactionTestListString = prefs.getString('reactionTestList');
+        // if (reactionTestListString != null) {
+        //   reactionTestList = List<ReactionTest>.from(
+        //       jsonDecode(reactionTestListString)
+        //           .map((e) => ReactionTest.fromJson(e)));
+        // }
+        userId = prefs.getString('userId') ?? '';
+
+        average = prefs.getString('average') ?? '0';
+        fastest = prefs.getString('fastest') ?? '0';
+        slowest = prefs.getString('slowest') ?? '0';
+        cognitiveSpeed = prefs.getString('speed') ?? '0';
+        accuracy = prefs.getString('accuracy') ?? '0';
+        variation = prefs.getString('variation') ?? '0';
+        falseStart = prefs.getString('falseStart') ?? '0';
+        plusLapses = prefs.getString('plusLapses') ?? '0';
+        performanceScore = prefs.getString('performanceScore') ?? '0';
+        focusScore =
+            double.tryParse(prefs.getString('focusScore') ?? '0') ?? 0.0;
+        resilienceScore =
+            double.tryParse(prefs.getString('resilienceScore') ?? '0') ?? 0.0;
+        cognitiveFlexibility = prefs.getString('cognitiveFlexibility') ?? '0';
+        trendInsight = prefs.getString('trendInsight') ?? '0';
+        maximumValue =
+            double.tryParse(prefs.getString('maximumValue') ?? '0') ?? 0.0;
+        printf('Reaction Time Data Loaded Successfully.');
+        // update();
+      } catch (e) {
+        printf('Error Loading Data: $e');
+      }
+    }
+
     double getHeight(double maxValue) {
       if (maxValue <= 400) {
         return 250.0; // Height for maxValue <= 400
@@ -235,7 +301,7 @@ class DashboardScreen extends StatelessWidget {
                                     }),
                                 CognitiveSpeedGuage(
                                     labelText: 'Cognitive Speed',
-                                    score: controller.cognitiveSpeed.toString(),
+                                    score: controller.cognitiveSpeed,
                                     labelunit: '(in Reactions/s)',
                                     minValue: 0,
                                     maxValue: 6.6,

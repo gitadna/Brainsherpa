@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-
 import 'dart:math';
 import 'package:brainsherpa/controllers/base_controller.dart';
 import 'package:brainsherpa/controllers/dashboard/start_test_controller.dart';
@@ -74,6 +73,7 @@ class ReactionTimeTestController extends BaseController
   var slowest = '0';
   var average = '0';
   var speed = '0';
+  var cognitiveSpeed = '0';
   var falseStart = '0';
   var accuracy = '0';
   var variation = '0';
@@ -112,7 +112,7 @@ class ReactionTimeTestController extends BaseController
   int totalSqrt = 0;
   int randomTime = 0;
   int randomTimeIsi = 0;
-  int startTime = 180000;
+  int startTime = 50000;
   int countForIsi0to2 = 0;
   int totalIsi0to2 = 0;
   int countForIsi2to4 = 0;
@@ -142,6 +142,7 @@ class ReactionTimeTestController extends BaseController
   double focusScore = 0;
 
   late ReactionTestModel reactionTestModel;
+  late ReactionTest reactionTest;
 
   DatabaseReference databaseReference =
       FirebaseDatabase.instance.ref().child(AppConstants.reactionTestTable);
@@ -152,6 +153,9 @@ class ReactionTimeTestController extends BaseController
     WidgetsBinding.instance.addPostFrameCallback((_) {
       printf('<----init----ReactionTimeTestController---->');
       reactionTestModel = ReactionTestModel();
+
+      reactionTest = ReactionTest();
+      print('reactionTest--->$reactionTest');
       getUserId();
       // loadAllData();
 
@@ -180,19 +184,23 @@ class ReactionTimeTestController extends BaseController
       final prefs = await SharedPreferences.getInstance();
 
       await prefs.clear();
-
-      await prefs.setString('reactionTimes', jsonEncode(reactionTimes));
-      await prefs.setString('reactionTestList',
+      await prefs.setString('userId', userId);
+      await prefs.setString('reationTestList',
           jsonEncode(reactionTestList.map((e) => e.toJson()).toList()));
       await prefs.setString('average', average);
       await prefs.setString('fastest', fastest);
       await prefs.setString('slowest', slowest);
-      await prefs.setString('speed', speed);
+      await prefs.setString('cognitiveSpeed', speed);
       await prefs.setString('accuracy', accuracy);
       await prefs.setString('variation', variation);
       await prefs.setString('falseStart', falseStart);
       await prefs.setString('plusLapses', plusLapses);
       await prefs.setString('performanceScore', performanceScore);
+      await prefs.setString('resilienceScore', resilienceScore.toString());
+      await prefs.setString('focusScore', focusScore.toString());
+      await prefs.setString('cognitiveFlexibiltiy', cognitiveFlexibility);
+      await prefs.setString('trendInsight', trendInsight);
+      await prefs.setString('maximumValue', maximumValue.toString());
 
       printf('Old data cleared! Only the latest reaction time data is saved.');
     } catch (e) {
@@ -203,6 +211,7 @@ class ReactionTimeTestController extends BaseController
   Future<void> loadAllData() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      userId = prefs.getString('userId') ?? '';
       String? reactionTimesString = prefs.getString('reactionTimes');
       if (reactionTimesString != null) {
         reactionTimes = List<int>.from(jsonDecode(reactionTimesString));
@@ -216,16 +225,19 @@ class ReactionTimeTestController extends BaseController
       average = prefs.getString('average') ?? '0';
       fastest = prefs.getString('fastest') ?? '0';
       slowest = prefs.getString('slowest') ?? '0';
-      speed = prefs.getString('speed') ?? '0';
+      cognitiveSpeed = prefs.getString('speed') ?? '0';
       accuracy = prefs.getString('accuracy') ?? '0';
       variation = prefs.getString('variation') ?? '0';
       falseStart = prefs.getString('falseStart') ?? '0';
       plusLapses = prefs.getString('plusLapses') ?? '0';
       performanceScore = prefs.getString('performanceScore') ?? '0';
-      cognitiveFlexibility = prefs.getString('cognitiveFlexibility') ?? '0';
       focusScore = double.tryParse(prefs.getString('focusScore') ?? '0') ?? 0.0;
       resilienceScore =
           double.tryParse(prefs.getString('resilienceScore') ?? '0') ?? 0.0;
+      cognitiveFlexibility = prefs.getString('cognitiveFlexibility') ?? '0';
+      trendInsight = prefs.getString('trendInsight') ?? '0';
+      maximumValue =
+          double.tryParse(prefs.getString('maximumValue') ?? '0') ?? 0.0;
       printf('Reaction Time Data Loaded Successfully.');
       update();
     } catch (e) {

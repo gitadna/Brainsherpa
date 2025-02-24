@@ -47,7 +47,7 @@ class Utility {
 
   static Future<String> getUserId() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? userId = prefs.getString(AppConstants.userId);
+    String? userId = prefs.getString('userId');
     return userId!;
   }
 

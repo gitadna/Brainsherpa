@@ -78,6 +78,7 @@ class DashboardController extends BaseController {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       printf('<----init----DashboardController---->');
 
+      getUserId();
       getUserDetails();
       // displayDateText = formatter.format(todayDate);
       // displayWeekText = formatterWeek.format(currentWeek);
