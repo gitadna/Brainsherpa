@@ -113,7 +113,26 @@ class DashboardController extends BaseController {
         final data =
             Map<String, dynamic>.from(element.value as Map<Object?, Object?>);
 
-        // printf('------------------->adnan$data');
+        // void printNestedData(dynamic data) {
+        //   if (data is Map) {
+        //     data.forEach((key, value) {
+        //       print('$key:');
+        //       printNestedData(value); // Recursively print nested maps
+        //     });
+        //   } else if (data is List) {
+        //     for (var item in data) {
+        //       printNestedData(item); // Recursively print list items
+        //     }
+        //   } else {
+        //     print(data);
+        //   }
+        // }
+
+        // final data =
+        //     Map<String, dynamic>.from(element.value as Map<Object?, Object?>);
+        // printNestedData(data['reactionTest']);
+
+        // print('------------------->adnan$data');
         ReactionTestModel dataModel = ReactionTestModel.fromMap(data);
         // printf('----------->adnan 2$dataModel');
         reactionTestList.add(dataModel);
@@ -485,7 +504,9 @@ class ReactionTestModel {
       alertnessRating: map["alertnessRating"],
       supplementsTaken: map["supplementsTaken"],
       trendInsight: map["trendInsight"],
-      resilienceScore: map["resilienceScore"],
+      resilienceScore: (map['resilienceScore'] is int
+          ? (map['resilienceScore'] as int).toDouble()
+          : map['resilienceScore']) as double?,
       flexibilityScore: (map['flexibilityScore'] is int
           ? (map['flexibilityScore'] as int).toDouble()
           : map['flexibilityScore']) as double?,

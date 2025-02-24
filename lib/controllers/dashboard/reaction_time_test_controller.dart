@@ -62,6 +62,7 @@ class ReactionTimeTestController extends BaseController
   List<int> listForFalseStart = [];
   List<int> listForFalseStartIsi0to2 = [];
   List<int> listForFalseStartIsi2to4 = [];
+  List<String> graphDayListForPerformanceScore = [];
 
   // Var Values
   var userId = '';
@@ -201,6 +202,8 @@ class ReactionTimeTestController extends BaseController
       await prefs.setString('cognitiveFlexibiltiy', cognitiveFlexibility);
       await prefs.setString('trendInsight', trendInsight);
       await prefs.setString('maximumValue', maximumValue.toString());
+      await prefs.setString('reactionTimesList', jsonEncode(reactionTimesList));
+      await prefs.setString('elapsedTimeslist', jsonEncode(elapsedTimesList));
 
       printf('Old data cleared! Only the latest reaction time data is saved.');
     } catch (e) {
@@ -238,6 +241,19 @@ class ReactionTimeTestController extends BaseController
       trendInsight = prefs.getString('trendInsight') ?? '0';
       maximumValue =
           double.tryParse(prefs.getString('maximumValue') ?? '0') ?? 0.0;
+      String? reactionTimesList = prefs.getString('reactionTimesList');
+      if (reactionTimesList != null) {
+        listOfDifferenceBetween100To350 =
+            List<int>.from(jsonDecode(reactionTimesList));
+      }
+      String? elapsedTimesString = prefs.getString('elapsedTimeslist');
+      if (elapsedTimesString != null) {
+        elapsedTimesList = List<int>.from(jsonDecode(elapsedTimesString));
+      }
+
+      printf(
+          'Data loaded successfully including listOfDifferenceBetween100To350.');
+
       printf('Reaction Time Data Loaded Successfully.');
       update();
     } catch (e) {
@@ -674,6 +690,7 @@ class ReactionTimeTestController extends BaseController
 
       printf('-listForPlusLapsesCount-->${listForPlusLapsesCount.length}');
       printf('-listForFalseStartCount-->${listForFalseStartCount.length}');
+
       printf(
           '-listOfDifferenceBetween100To350-->${listOfDifferenceBetween100To350.length}');
 
@@ -689,13 +706,19 @@ class ReactionTimeTestController extends BaseController
       lapseProbability = lp.toInt().toString();
       printf('---lapseProbability--->$lapseProbability');
 
+      int plusLapsesCount = listForPlusLapsesCount.length;
+      int falseStartCount = listForFalseStartCount.length;
+      int validStimuliCount = listOfDifferenceBetween100To350.length;
+
       final pfs = 100 -
-          (((listForPlusLapsesCount.length + listForFalseStartCount.length) /
-                  (listOfDifferenceBetween100To350.length +
-                      listForFalseStartCount.length)) *
+          (((plusLapsesCount + falseStartCount) /
+                  (validStimuliCount + falseStartCount)) *
               100);
 
       performanceScore = pfs.toInt().toString();
+
+      graphDayListForPerformanceScore.add(performanceScore);
+      print(graphDayListForPerformanceScore);
 
       successRate = sr.toInt().toString();
 
@@ -703,13 +726,26 @@ class ReactionTimeTestController extends BaseController
       printf('----performanceScore---->$performanceScore');
 
       // printf('-------------------------reactionTimes--->$reactionTimes');
-      printf('-------------------------maximumvalues--->$maximumValue');
+      // printf('-------------------------maximumvalues--->$maximumValue');
 
       analyzeReactionTime(reactionTimes);
 
       ReactionTimeInsights(reactionTimes);
 
-      printf('-------------------------reactionTimes--->$maximumValue');
+      categorizeReactionTimes();
+      final pfs2 = 100 -
+          (((listForPlusLapsesCount.length + listForFalseStartCount.length) /
+                  (listOfDifferenceBetween100To350.length +
+                      listForFalseStartCount.length)) *
+              100);
+
+      print(pfs2);
+
+      final performanceScore2 = pfs2.toInt().toString();
+
+      print(performanceScore2);
+
+      printf('-------------------------maximumValue--->$maximumValue');
 
       // printf('----FocusScore---->$FocusScore');
 
@@ -720,11 +756,43 @@ class ReactionTimeTestController extends BaseController
     showWaitForGreen();
   }
 
+  void categorizeReactionTimes() {
+    // Clear lists before processing to avoid duplicate values
+    listForPlusLapsesCount.clear();
+    listForFalseStartCount.clear();
+    listOfDifferenceBetween100To350.clear();
+
+    print('Processing reaction times...');
+
+    for (var reaction in reactionTestList) {
+      int diff = int.parse(reaction.tapTimeForGreenCard ?? '0') -
+          int.parse(reaction.startTimeForGreenCard ?? '0');
+
+      if (diff >= 355) {
+        listForPlusLapsesCount.add(diff); // More than 355
+      } else if (diff < 100) {
+        listForFalseStartCount.add(diff); // Less than 100
+      } else if (diff >= 100 && diff < 355) {
+        listOfDifferenceBetween100To350.add(diff); // Between 100 and 350
+      }
+    }
+
+    // Print results for debugging
+    printf('listForPlusLapsesCount: $listForPlusLapsesCount');
+    printf('listForPlusLapsesCount Length: ${listForPlusLapsesCount.length}');
+    printf('listForFalseStartCount: $listForFalseStartCount');
+    printf('listForFalseStartCount Length: ${listForFalseStartCount.length}');
+    printf('listOfDifferenceBetween100To350: $listOfDifferenceBetween100To350');
+    printf(
+        'listOfDifferenceBetween100To350 Length: ${listOfDifferenceBetween100To350.length}');
+  }
+
   void buttonSave() {
     var now = DateTime.now();
     var formatter = DateFormat('dd-MMM-yyyy');
     String formattedDate = formatter.format(now);
-
+    reactionTestModel.reactionTimesList = reactionTimesList;
+    reactionTestModel.elapsedTimesList = elapsedTimesList;
     var formatterMonth = DateFormat('MMM, yyyy');
     reactionTestModel.userId = userId;
     reactionTestModel.dateTime = formattedDate;
@@ -788,7 +856,7 @@ class ReactionTimeTestController extends BaseController
 
     //Alertness rating : 5
     //Supplements taken : No
-
+    print(listOfDifference);
     printf(
         'reactionTimeTest-Json--->${jsonEncode(reactionTestModel.toJson())}');
 
@@ -1152,15 +1220,12 @@ class ReactionTimeTestController extends BaseController
       reactionTimesList.add(reactionTimes2);
       // printf('elaspedTimes2--->$elapsedTimes2');
     }
-    // printf('------------------------reactionTimes--->$elapsedTimes');
-    // printf('------------------------reactionTimes--->${elapsedTimes.length}');
-
-    printf('------------------------reactionTimes--->$reactionTimesList');
-    printf(
-        '------------------------reactionTimesList--->${reactionTimesList.length}');
 
     double slope = 0.0;
     double variability = 0.0;
+
+    printf('reactionTimesListLength--->${reactionTimesList.length}');
+    printf('reactionTimesListLength--->${elapsedTimesList.length}');
 
     if (reactionTimesList.isEmpty ||
         elapsedTimesList.isEmpty ||
@@ -1356,7 +1421,7 @@ class ReactionTimeTestController extends BaseController
       int elapsedTimes2 =
           int.parse(reactionTestListFilter[i].tapTimeForGreenCard.toString()) -
               firstTapTime;
-      elapsedTimesList.add(elapsedTimes2);
+      // elapsedTimesList.add(elapsedTimes2);
       // printf('elaspedTimes2--->$elapsedTimes2');
     }
 
@@ -1367,7 +1432,7 @@ class ReactionTimeTestController extends BaseController
       int reactionTimes2 = int.parse(
               reactionTestListFilter[i].tapTimeForGreenCard.toString()) -
           int.parse(reactionTestListFilter[i].startTimeForGreenCard.toString());
-      reactionTimesList.add(reactionTimes2);
+      // reactionTimesList.add(reactionTimes2);
       // printf('elaspedTimes2--->$elapsedTimes2');
     }
 
