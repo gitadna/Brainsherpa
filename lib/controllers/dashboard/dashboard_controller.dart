@@ -137,37 +137,37 @@ class DashboardController extends BaseController {
         // printf('----------->adnan 2$dataModel');
         reactionTestList.add(dataModel);
       }
-      printf(
-          '------reactionTestList----->${reactionTestList.last.reactionTest}');
-      printf(
-          '------reactionTestList----->${reactionTestList.last.reactionTest!.length}');
-      printf('total------>${reactionTestList.length}');
+      // printf(
+      //     '------reactionTestList----->${reactionTestList.last.reactionTest}');
+      // printf(
+      //     '------reactionTestList----->${reactionTestList.last.reactionTest!.length}');
+      // printf('total------>${reactionTestList.length}');
 
-      if (reactionTestList.isNotEmpty) {
-        var lastReactionTestModel = reactionTestList.last.reactionTest;
+      // if (reactionTestList.isNotEmpty) {
+      //   var lastReactionTestModel = reactionTestList.last.reactionTest;
 
-        if (lastReactionTestModel != null) {
-          print(
-              '------reactionTestList (Length: ${lastReactionTestModel!.length})------');
+      //   if (lastReactionTestModel != null) {
+      //     print(
+      //         '------reactionTestList (Length: ${lastReactionTestModel!.length})------');
 
-          for (var test in lastReactionTestModel!) {
-            // print('Start Test Time: ${test.startTestTime}');
-            // print('Random Time: ${test.randomTime}');
-            // print('RandomTimeisi: ${test.randomTimeIsi}');
-            // print('startTimeForGreenCard : ${test.startTimeForGreenCard}');
-            // printf('tapTimeForGreenCard : ${test.tapTimeForGreenCard}');
-            // print('Reaction Time: ${test.reactionTime}');
-            // print('EP Time: ${test.eptime}');
-            // print('Is Tap: ${test.isTap}');
-            // print('-----------------------------');
-          }
-        } else {
-          print(
-              '------reactionTestList-----> No reactionTest data in last item');
-        }
-      } else {
-        print('------reactionTestList-----> reactionTestList is empty');
-      }
+      //     for (var test in lastReactionTestModel!) {
+      //       // print('Start Test Time: ${test.startTestTime}');
+      //       // print('Random Time: ${test.randomTime}');
+      //       // print('RandomTimeisi: ${test.randomTimeIsi}');
+      //       // print('startTimeForGreenCard : ${test.startTimeForGreenCard}');
+      //       // printf('tapTimeForGreenCard : ${test.tapTimeForGreenCard}');
+      //       // print('Reaction Time: ${test.reactionTime}');
+      //       // print('EP Time: ${test.eptime}');
+      //       // print('Is Tap: ${test.isTap}');
+      //       // print('-----------------------------');
+      //     }
+      //   } else {
+      //     print(
+      //         '------reactionTestList-----> No reactionTest data in last item');
+      //   }
+      // } else {
+      //   print('------reactionTestList-----> reactionTestList is empty');
+      // }
 
       if (reactionTestList.isNotEmpty) {
         late DateTime dateTime;
